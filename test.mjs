@@ -20,6 +20,9 @@ test('repair resolves album suffixes, preserves presentation and rejects uncerta
   assert.equal(run('old.m3u8','Music','out.m3u8').status, 0);
   assert.equal(await readFile(path.join(dir,'out.m3u8'),'utf8'), playlist.replace(/D:.*flac/, 'Music/B/Été.flac'));
   assert.equal(run('old.m3u8','Music','out.m3u8').status, 2);
+  await writeFile(path.join(dir,'Music','A','local.m3u8'), 'Été.flac\n');
+  assert.equal(run('Music/A/local.m3u8','Music','moved.m3u8').status, 0);
+  assert.equal(await readFile(path.join(dir,'moved.m3u8'),'utf8'), 'Music/A/Été.flac\n');
   await writeFile(path.join(dir,'old.m3u8'), 'Été.flac\nmissing.mp3\n');
   const failed = run('old.m3u8','Music','partial.m3u8');
   assert.equal(failed.status, 1);

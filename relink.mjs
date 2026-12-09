@@ -28,9 +28,15 @@ async function main(args) {
   for (let i = 0; i < lines.length; i += 2) {
     const line = lines[i];
     if (!line.trim() || line.startsWith('#') || /^https?:\/\//i.test(line)) continue;
-    const parts = line.replaceAll('\\', '/').split('/').reverse().map(key);
+    const portablePath = line.replaceAll('\\', '/');
+    const parts = portablePath.split('/').reverse().map(key);
+    const originalPath = path.resolve(path.dirname(input), portablePath);
     let best = 0, winners = [];
     for (const file of index.get(parts[0]) ?? []) {
+      if (file === originalPath) {
+        winners = [file];
+        break;
+      }
       const elements = path.relative(root, file).split(path.sep).reverse();
       let n = 0;
       while (n < elements.length && key(elements[n]) === parts[n]) n++;
